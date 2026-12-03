@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Eye, EyeOff, KeyRound, Loader2, LogOut, ShieldAlert } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, Loader2, LogOut, ShieldAlert, SkipForward } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiClient, extractApiError } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
@@ -26,6 +26,7 @@ export function ForceChangePasswordOverlay() {
   const { user, refreshSession, logout } = useAuth();
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
+  const [skipping, setSkipping] = useState(false);
 
   const {
     register,
@@ -49,9 +50,26 @@ export function ForceChangePasswordOverlay() {
       toast.success('Password updated! You now have full access to your shift dashboard.');
       reset();
       await refreshSession();
+      window.location.reload();
     } catch (error) {
       const { message } = extractApiError(error, 'Failed to update password.');
       toast.error(message);
+    }
+  };
+
+  const handleSkip = async () => {
+    if (skipping || isSubmitting) return;
+    setSkipping(true);
+    try {
+      await apiClient.post('/auth/skip-password-change');
+      toast.info('Skipped for now. You can change your password anytime from My Profile.');
+      await refreshSession();
+      window.location.reload();
+    } catch (error) {
+      const { message } = extractApiError(error, 'Unable to skip password change.');
+      toast.error(message);
+    } finally {
+      setSkipping(false);
     }
   };
 
@@ -136,18 +154,34 @@ export function ForceChangePasswordOverlay() {
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2 pt-2">
-            <button
-              type="button"
-              onClick={logout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-[#64748B] hover:bg-slate-50 cursor-pointer"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign Out
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={isSubmitting || skipping}
+                onClick={logout}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-[#64748B] hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Sign Out
+              </button>
+              <button
+                type="button"
+                disabled={isSubmitting || skipping}
+                onClick={() => void handleSkip()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50 cursor-pointer"
+              >
+                {skipping ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <SkipForward className="h-3.5 w-3.5" />
+                )}
+                Skip for Now
+              </button>
+            </div>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || skipping}
               className="inline-flex items-center gap-2 rounded-lg bg-[#15803D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#14532D] disabled:opacity-60 cursor-pointer"
             >
               {isSubmitting ? (

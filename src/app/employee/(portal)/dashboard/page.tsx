@@ -103,9 +103,9 @@ export default function EmployeeDashboardPage() {
       {/* Welcome & Shift Status Header */}
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-start gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#DCFCE7] text-[#15803D]">
-              <UserCheck className="h-6 w-6" />
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#DCFCE7] text-[#15803D]">
+              <UserCheck className="h-5 w-5" />
             </div>
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#15803D]">
@@ -172,54 +172,66 @@ export default function EmployeeDashboardPage() {
         <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#64748B]">
           Quick Weighbridge &amp; Farmer Desk Actions
         </h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Link
             href="/employee/register-farmer"
-            className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[#15803D]/25 bg-[#DCFCE7]/40 p-3.5 text-center text-xs font-semibold text-[#14532D] hover:bg-[#DCFCE7] transition-colors"
+            className="flex items-center gap-3 rounded-xl border border-[#15803D]/25 bg-[#DCFCE7]/40 px-4 py-3 text-xs font-semibold text-[#14532D] hover:bg-[#DCFCE7] transition-colors"
           >
-            <UserPlus className="h-5 w-5 text-[#15803D]" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#15803D] shadow-2xs">
+              <UserPlus className="h-4 w-4" />
+            </span>
             <span>Register New Farmer</span>
           </Link>
           <Link
             href="/employee/search-farmer"
-            className="flex flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 text-center text-xs font-semibold text-[#0F172A] hover:border-[#15803D]/40 transition-colors"
+            className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-xs font-semibold text-[#0F172A] hover:border-[#15803D]/40 transition-colors"
           >
-            <Search className="h-5 w-5 text-[#15803D]" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#15803D] ring-1 ring-slate-200">
+              <Search className="h-4 w-4" />
+            </span>
             <span>Search Existing Farmer</span>
           </Link>
           <Link
             href="/employee/weight-entry"
-            className="flex flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 text-center text-xs font-semibold text-[#0F172A] hover:border-[#15803D]/40 transition-colors"
+            className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-xs font-semibold text-[#0F172A] hover:border-[#15803D]/40 transition-colors"
           >
-            <Truck className="h-5 w-5 text-[#15803D]" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#15803D] ring-1 ring-slate-200">
+              <Truck className="h-4 w-4" />
+            </span>
             <span>Add Loaded Weight</span>
           </Link>
           <Link
             href="/employee/pending-weighment"
-            className="flex flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 text-center text-xs font-semibold text-[#0F172A] hover:border-[#15803D]/40 transition-colors"
+            className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-xs font-semibold text-[#0F172A] hover:border-[#15803D]/40 transition-colors"
           >
-            <Scale className="h-5 w-5 text-[#15803D]" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#15803D] ring-1 ring-slate-200">
+              <Scale className="h-4 w-4" />
+            </span>
             <span>Add Empty Weight</span>
           </Link>
           <Link
             href="/employee/shift-summary"
-            className="flex flex-col items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-center text-xs font-semibold text-amber-900 hover:bg-amber-100/70 transition-colors"
+            className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs font-semibold text-amber-900 hover:bg-amber-100/70 transition-colors"
           >
-            <Clock className="h-5 w-5 text-[#F59E0B]" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#F59E0B] ring-1 ring-amber-200">
+              <Clock className="h-4 w-4" />
+            </span>
             <span>Shift Summary</span>
           </Link>
           <Link
             href="/employee/receipts"
-            className="flex flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 text-center text-xs font-semibold text-[#0F172A] hover:border-[#15803D]/40 transition-colors"
+            className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-xs font-semibold text-[#0F172A] hover:border-[#15803D]/40 transition-colors"
           >
-            <Printer className="h-5 w-5 text-[#15803D]" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#15803D] ring-1 ring-slate-200">
+              <Printer className="h-4 w-4" />
+            </span>
             <span>Print Receipt</span>
           </Link>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
           title="Today's Entries"
           value={formatNumber(summary.todayEntries)}
@@ -266,7 +278,7 @@ export default function EmployeeDashboardPage() {
       <div className="rounded-xl border border-amber-200 bg-white p-5 shadow-2xs">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-[#F59E0B]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-[#F59E0B]">
               <ArrowRightLeft className="h-4 w-4" />
             </div>
             <div>

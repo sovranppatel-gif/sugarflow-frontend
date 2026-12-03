@@ -5,7 +5,10 @@ const normalizeApiBaseUrl = (raw?: string): string => {
   return cleaned.endsWith('/api') ? cleaned : `${cleaned}/api`;
 };
 
-const API_BASE_URL = normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_URL);
+const API_BASE_URL =
+  typeof window !== 'undefined'
+    ? '/backend-api'
+    : normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_URL);
 
 let inMemoryCsrfToken: string | null = null;
 let onUnauthorizedCallback: ((code?: string) => void) | null = null;
