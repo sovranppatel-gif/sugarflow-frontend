@@ -8,20 +8,15 @@ const normalizeBackendApiTarget = (raw?: string): string => {
   return cleaned.endsWith('/api') ? cleaned : `${cleaned}/api`;
 };
 
-const HOP_BY_HOP_HEADERS = new Set([
-  'connection',
-  'keep-alive',
-  'proxy-authenticate',
-  'proxy-authorization',
-  'te',
-  'trailer',
-  'transfer-encoding',
-  'upgrade',
-  'host',
-  'content-length',
-  'origin',
-  'referer',
-]);
+const ALLOWED_FORWARD_HEADERS = [
+  'accept',
+  'accept-language',
+  'authorization',
+  'content-type',
+  'cookie',
+  'x-csrf-token',
+  'user-agent',
+];
 
 async function proxyHandler(
   req: NextRequest,
@@ -33,12 +28,14 @@ async function proxyHandler(
   );
   const targetUrl = `${targetBase}/${path.join('/')}${req.nextUrl.search}`;
 
+  // Allowlist safe client headers only — never forward x-vercel-* or x-forwarded-* headers between Vercel deployments
   const forwardHeaders = new Headers();
-  req.headers.forEach((value, key) => {
-    if (!HOP_BY_HOP_HEADERS.has(key.toLowerCase())) {
-      forwardHeaders.set(key, value);
+  for (const headerName of ALLOWED_FORWARD_HEADERS) {
+    const val = req.headers.get(headerName);
+    if (val) {
+      forwardHeaders.set(headerName, val);
     }
-  });
+  }
 
   const hasBody = !['GET', 'HEAD'].includes(req.method.toUpperCase());
   const requestBody = hasBody ? await req.arrayBuffer() : undefined;
@@ -51,8 +48,30 @@ async function proxyHandler(
       redirect: 'manual',
     });
 
+    const contentType = upstreamRes.headers.get('content-type') || '';
+    const resBuffer = await upstreamRes.arrayBuffer();
+
+    if (upstreamRes.status === 404 && !contentType.includes('application/json')) {
+      const textPreview = Buffer.from(resBuffer).toString('utf8').slice(0, 300);
+      if (textPreview.includes('DEPLOYMENT_NOT_FOUND')) {
+        let targetHost = 'unknown';
+        try {
+          targetHost = new URL(targetUrl).host;
+        } catch {
+          // ignore parse error
+        }
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'UPSTREAM_DEPLOYMENT_NOT_FOUND',
+            message: `Backend host (${targetHost}) returned Vercel DEPLOYMENT_NOT_FOUND. Check NEXT_PUBLIC_API_URL in Frontend Vercel Environment Variables.`,
+          },
+          { status: 502 }
+        );
+      }
+    }
+
     const responseHeaders = new Headers();
-    const contentType = upstreamRes.headers.get('content-type');
     if (contentType) responseHeaders.set('content-type', contentType);
 
     const contentDisposition = upstreamRes.headers.get('content-disposition');
@@ -76,7 +95,6 @@ async function proxyHandler(
       responseHeaders.append('set-cookie', adjusted);
     }
 
-    const resBuffer = await upstreamRes.arrayBuffer();
     return new NextResponse(resBuffer, {
       status: upstreamRes.status,
       headers: responseHeaders,
