@@ -19,6 +19,8 @@ const HOP_BY_HOP_HEADERS = new Set([
   'upgrade',
   'host',
   'content-length',
+  'origin',
+  'referer',
 ]);
 
 async function proxyHandler(
@@ -37,10 +39,6 @@ async function proxyHandler(
       forwardHeaders.set(key, value);
     }
   });
-
-  if (!forwardHeaders.has('origin')) {
-    forwardHeaders.set('origin', req.nextUrl.origin);
-  }
 
   const hasBody = !['GET', 'HEAD'].includes(req.method.toUpperCase());
   const requestBody = hasBody ? await req.arrayBuffer() : undefined;
